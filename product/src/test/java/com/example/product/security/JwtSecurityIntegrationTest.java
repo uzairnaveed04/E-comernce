@@ -38,7 +38,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.cache.type=simple",
-        "app.opensearch.enabled=false"
+        "app.opensearch.enabled=false",
+        "app.jwt.secret=Q0ktT05MWS1URVNULVNFQ1JFVC0wMTIzNDU2Nzg5LUFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFla",
+        "app.jwt.secret-base64=true"
 })
 class JwtSecurityIntegrationTest {
 

@@ -34,7 +34,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureWebTestClient
 class GatewayRoutingIntegrationTest {
 
-    private static final String SHARED_SECRET = "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
+    private static final String SHARED_SECRET =
+            "Q0ktT05MWS1URVNULVNFQ1JFVC0wMTIzNDU2Nzg5LUFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFla";
 
     private static HttpServer userServer;
     private static HttpServer productServer;
@@ -68,6 +69,8 @@ class GatewayRoutingIntegrationTest {
 
     @DynamicPropertySource
     static void registerServiceUrls(DynamicPropertyRegistry registry) {
+        registry.add("app.jwt.secret", () -> SHARED_SECRET);
+        registry.add("app.jwt.secret-base64", () -> "true");
         registry.add("app.services.user-url", () -> "http://localhost:" + userServer.getAddress().getPort());
         registry.add("app.services.product-url", () -> "http://localhost:" + productServer.getAddress().getPort());
         registry.add("app.services.cart-url", () -> "http://localhost:" + cartServer.getAddress().getPort());

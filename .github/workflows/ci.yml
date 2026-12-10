@@ -35,6 +35,9 @@ jobs:
 
       - name: Build and test
         working-directory: ${{ matrix.service }}
+        env:
+          JWT_SECRET: Q0ktT05MWS1URVNULVNFQ1JFVC0wMTIzNDU2Nzg5LUFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFla
+          JWT_SECRET_BASE64: 'true'
         run: |
           chmod +x mvnw
           ./mvnw -B clean verify
