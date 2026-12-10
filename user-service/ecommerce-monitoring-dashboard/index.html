@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Monitor | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i data-lucide="activity"></i></div>
+            <div>
+                <h2>ECOMON</h2>
+                <span>MONITORING SYSTEM</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="navigation">
+            <button class="nav-item active" data-page="overview">
+                <i data-lucide="layout-dashboard"></i> Overview
+            </button>
+            <button class="nav-item" data-page="services">
+                <i data-lucide="server"></i> Microservices
+            </button>
+            <button class="nav-item" data-page="logs">
+                <i data-lucide="scroll-text"></i> Logs Explorer
+            </button>
+            <button class="nav-item" data-page="errors">
+                <i data-lucide="alert-triangle"></i> Error Monitoring
+            </button>
+            <button class="nav-item" data-page="infrastructure">
+                <i data-lucide="database"></i> Infrastructure
+            </button>
+            <button class="nav-item" data-page="analytics">
+                <i data-lucide="chart-no-axes-combined"></i> Search Analytics
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-card">
+                <div class="connection-title">
+                    <span class="status-dot gray" id="os-dot"></span>
+                    OpenSearch
+                </div>
+                <span id="os-status-text">Checking connection...</span>
+                <small id="os-status-detail">localhost:9200 · ecommerce-logs</small>
+            </div>
+            <div class="user-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Project Monitor</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Workspace / <strong id="breadcrumb">Overview</strong></div>
+                <h1 id="page-title">Project Overview</h1>
+            </div>
+            <div class="topbar-right">
+                <span class="environment"><span class="status-dot gray"></span> LOCAL ENVIRONMENT</span>
+                <button class="icon-button" id="refresh-btn" title="Refresh"><i data-lucide="refresh-cw"></i></button>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <div class="notice" id="status-notice">
+            <i data-lucide="info"></i>
+            <div>
+                <strong id="notice-title">Connecting to OpenSearch...</strong>
+                <span id="notice-text">Log events from the five services are indexed in ecommerce-logs.</span>
+            </div>
+        </div>
+
+        <!-- OVERVIEW -->
+        <section class="page-section active" id="overview">
+
+            <div class="section-heading">
+                <div>
+                    <h2>System Overview</h2>
+                    <p>Monitor your e-commerce microservices from one place.</p>
+                </div>
+                <span class="date-label"><i data-lucide="calendar"></i> Local development</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><span>Total Services</span><i data-lucide="server"></i></div>
+                    <h2>5</h2>
+                    <small>User, product, cart, order, payment</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span>Running Services</span><i data-lucide="activity"></i></div>
+                    <h2 id="stat-running">—</h2>
+                    <small id="stat-running-label">Checking ports</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span>Indexed Logs</span><i data-lucide="arrow-left-right"></i></div>
+                    <h2 id="stat-logs">—</h2>
+                    <small id="stat-logs-label">OpenSearch index ecommerce-logs</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span>Application Errors</span><i data-lucide="alert-circle"></i></div>
+                    <h2 id="stat-errors">—</h2>
+                    <small id="stat-errors-label">ERROR level logs</small>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Microservices Status</h3>
+                            <p>Configured application services</p>
+                        </div>
+                        <button class="text-button" data-goto="services">View all</button>
+                    </div>
+                    <div class="service-list" id="overview-services"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Infrastructure</h3>
+                            <p>Connected infrastructure components</p>
+                        </div>
+                    </div>
+                    <div class="infra-list">
+                        <div class="infra-item">
+                            <div class="infra-icon"><i data-lucide="database"></i></div>
+                            <div><strong>OpenSearch</strong><small>localhost:9200</small></div>
+                            <span class="pill gray-pill" id="overview-os-pill">Checking</span>
+                        </div>
+                        <div class="infra-item">
+                            <div class="infra-icon"><i data-lucide="zap"></i></div>
+                            <div><strong>Redis</strong><small>localhost:6379</small></div>
+                            <span class="pill gray-pill">Not connected</span>
+                        </div>
+                        <div class="infra-item">
+                            <div class="infra-icon"><i data-lucide="chart-no-axes-combined"></i></div>
+                            <div><strong>Prometheus</strong><small>Metrics server</small></div>
+                            <span class="pill gray-pill">Not configured</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel activity-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Recent Application Logs</h3>
+                        <p>Latest lines indexed from the five services.</p>
+                    </div>
+                    <button class="text-button" data-goto="logs">Explore logs</button>
+                </div>
+                <div id="recent-logs" class="empty-state">
+                    <i data-lucide="scroll-text"></i>
+                    <strong>Waiting for logs</strong>
+                    <span>Restart each service so new JSON logs can be indexed.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MICROSERVICES -->
+        <section class="page-section" id="services">
+            <div class="section-heading">
+                <div>
+                    <h2>Microservices</h2>
+                    <p>All services configured in your e-commerce architecture.</p>
+                </div>
+            </div>
+            <div class="service-cards" id="service-cards"></div>
+        </section>
+
+        <!-- LOGS -->
+        <section class="page-section" id="logs">
+            <div class="section-heading">
+                <div>
+                    <h2>Logs Explorer</h2>
+                    <p>Search and investigate logs from all microservices.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="filter-bar">
+                    <input type="text" id="log-search" placeholder="Search log messages...">
+                    <select id="service-filter">
+                        <option value="">All services</option>
+                        <option value="user-service">User Service</option>
+                        <option value="product">Product Service</option>
+                        <option value="cart">Cart Service</option>
+                        <option value="oder">Order Service</option>
+                        <option value="payment">Payment Service</option>
+                    </select>
+                    <select id="level-filter">
+                        <option value="">All levels</option>
+                        <option>ERROR</option>
+                        <option>WARN</option>
+                        <option>INFO</option>
+                        <option>DEBUG</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>TIMESTAMP</th>
+                            <th>SERVICE</th>
+                            <th>LEVEL</th>
+                            <th>MESSAGE</th>
+                            <th>WHERE</th>
+                        </tr>
+                        </thead>
+                        <tbody id="logs-table">
+                        <tr><td colspan="5" class="empty-cell">Loading logs from OpenSearch...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ERRORS -->
+        <section class="page-section" id="errors">
+            <div class="section-heading">
+                <div>
+                    <h2>Error Monitoring</h2>
+                    <p>Track application exceptions and service failures.</p>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-top"><span>Total Errors</span><i data-lucide="alert-circle"></i></div><h2 id="err-total">—</h2><small>ERROR logs in OpenSearch</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Warnings</span><i data-lucide="alert-triangle"></i></div><h2 id="err-warns">—</h2><small>WARN logs, including 4xx responses</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Affected Services</span><i data-lucide="server-crash"></i></div><h2 id="err-services">—</h2><small>Services with at least one ERROR</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Latest Error</span><i data-lucide="clock"></i></div><h2 id="err-latest" class="small-stat">—</h2><small id="err-latest-service">No error indexed yet</small></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Errors by service</h3>
+                        <p>Which microservice produced the failure.</p>
+                    </div>
+                </div>
+                <div id="error-by-service" class="service-list"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Recent exceptions</h3>
+                        <p>Open a row to see the class, HTTP path, and stack trace.</p>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>TIMESTAMP</th>
+                            <th>SERVICE</th>
+                            <th>EXCEPTION</th>
+                            <th>MESSAGE</th>
+                        </tr>
+                        </thead>
+                        <tbody id="errors-table">
+                        <tr><td colspan="4" class="empty-cell">Loading errors from OpenSearch...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- INFRASTRUCTURE -->
+        <section class="page-section" id="infrastructure">
+            <div class="section-heading">
+                <div>
+                    <h2>Infrastructure</h2>
+                    <p>Monitor the health of your infrastructure components.</p>
+                </div>
+            </div>
+            <div class="service-cards">
+                <div class="service-card">
+                    <div class="service-card-icon"><i data-lucide="database"></i></div>
+                    <h3>OpenSearch</h3><p>Search and log storage</p>
+                    <div class="service-meta" id="infra-os-meta">Endpoint: localhost:9200</div>
+                    <span class="pill gray-pill" id="infra-os-pill">Checking</span>
+                </div>
+                <div class="service-card">
+                    <div class="service-card-icon"><i data-lucide="zap"></i></div>
+                    <h3>Redis</h3><p>Cache infrastructure</p>
+                    <div class="service-meta">Endpoint: localhost:6379</div>
+                    <span class="pill gray-pill">Not connected to dashboard</span>
+                </div>
+                <div class="service-card">
+                    <div class="service-card-icon"><i data-lucide="chart-no-axes-combined"></i></div>
+                    <h3>Prometheus</h3><p>Metrics collection</p>
+                    <div class="service-meta">Metrics endpoint not configured</div>
+                    <span class="pill gray-pill">Not configured</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="page-section" id="analytics">
+            <div class="section-heading">
+                <div>
+                    <h2>Search Analytics</h2>
+                    <p>Monitor OpenSearch indexing and search performance.</p>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-top"><span>Indexed Products</span><i data-lucide="package"></i></div><h2>—</h2><small>Live data not connected</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Search Queries</span><i data-lucide="search"></i></div><h2>—</h2><small>Live data not connected</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Search Time</span><i data-lucide="timer"></i></div><h2>—</h2><small>Live data not connected</small></div>
+                <div class="stat-card"><div class="stat-top"><span>Index Health</span><i data-lucide="heart-pulse"></i></div><h2>—</h2><small>Live data not connected</small></div>
+            </div>
+            <div class="panel">
+                <div class="empty-state">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    <strong>No analytics data connected</strong>
+                    <span>OpenSearch statistics will be displayed here after API integration.</span>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            ECOMON Monitoring System <span>•</span> Local Development Environment
+        </footer>
+
+    </main>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

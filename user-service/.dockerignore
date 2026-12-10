@@ -1,0 +1,10 @@
+.idea
+.vscode
+target/
+logs/
+*.log
+startup-error.txt
+.git
+.gitignore
+HELP.md
+ecommerce-monitoring-dashboard/

@@ -1,0 +1,132 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 10s
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: "*"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"
+                exposedHeaders:
+                  - Authorization
+                  - X-Request-Id
+                allowCredentials: false
+          routes:
+            - id: user-auth-route
+              uri: ${app.services.user-url}
+              predicates:
+                - Path=/api/auth/**
+
+            - id: user-users-route
+              uri: ${app.services.user-url}
+              predicates:
+                - Path=/api/users/**
+
+            - id: product-service-route
+              uri: ${app.services.product-url}
+              predicates:
+                - Path=/api/products/**,/api/categories/**,/uploads/**
+
+            - id: cart-service-route
+              uri: ${app.services.cart-url}
+              predicates:
+                - Path=/api/cart/**
+
+            - id: order-service-route
+              uri: ${app.services.order-url}
+              predicates:
+                - Path=/api/orders/**
+
+            - id: payment-service-route
+              uri: ${app.services.payment-url}
+              predicates:
+                - Path=/api/payments/**
+
+            - id: user-openapi-route
+              uri: ${app.services.user-url}
+              predicates:
+                - Path=/v3/api-docs/user-service
+              filters:
+                - RewritePath=/v3/api-docs/user-service, /v3/api-docs
+
+            - id: product-openapi-route
+              uri: ${app.services.product-url}
+              predicates:
+                - Path=/v3/api-docs/product-service
+              filters:
+                - RewritePath=/v3/api-docs/product-service, /v3/api-docs
+
+            - id: cart-openapi-route
+              uri: ${app.services.cart-url}
+              predicates:
+                - Path=/v3/api-docs/cart-service
+              filters:
+                - RewritePath=/v3/api-docs/cart-service, /v3/api-docs
+
+            - id: order-openapi-route
+              uri: ${app.services.order-url}
+              predicates:
+                - Path=/v3/api-docs/order-service
+              filters:
+                - RewritePath=/v3/api-docs/order-service, /v3/api-docs
+
+            - id: payment-openapi-route
+              uri: ${app.services.payment-url}
+              predicates:
+                - Path=/v3/api-docs/payment-service
+              filters:
+                - RewritePath=/v3/api-docs/payment-service, /v3/api-docs
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    secret-base64: ${JWT_SECRET_BASE64:true}
+  services:
+    user-url: ${USER_SERVICE_URL:http://localhost:8080}
+    product-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+    cart-url: ${CART_SERVICE_URL:http://localhost:8083}
+    order-url: ${ORDER_SERVICE_URL:http://localhost:8084}
+    payment-url: ${PAYMENT_SERVICE_URL:http://localhost:8085}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: User Service
+        url: /v3/api-docs/user-service
+      - name: Product Service
+        url: /v3/api-docs/product-service
+      - name: Cart Service
+        url: /v3/api-docs/cart-service
+      - name: Order Service
+        url: /v3/api-docs/order-service
+      - name: Payment Service
+        url: /v3/api-docs/payment-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
